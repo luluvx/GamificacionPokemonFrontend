@@ -42,15 +42,15 @@ export function PokemonCard({
   return (
     <div
       onClick={onClick}
-      className={`bg-white rounded-xl shadow-lg overflow-hidden transition-transform hover:scale-105 ${
+      className={`bg-white rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] overflow-hidden transition-transform hover:scale-105 ${
         onClick ? "cursor-pointer" : ""
       } ${className}`}
     >
-      <div className="bg-gradient-to-br from-gray-100 to-gray-200 p-4">
+      <div className="p-4 bg-[linear-gradient(180deg,#f7fafc,rgba(255,255,255,0.6))] relative">
         <img
           src={imageUrl}
           alt={displayName}
-          className="w-full h-48 object-contain"
+          className="w-full h-48 object-contain drop-shadow-lg"
           onError={(e) => {
             const img = e.target as HTMLImageElement;
             // track attempts via dataset to try multiple fallbacks before final placeholder
@@ -71,17 +71,17 @@ export function PokemonCard({
         />
       </div>
 
-      <div className="p-4">
+      <div className="p-4 bg-white">
         <h3 className="text-xl font-bold text-gray-800 mb-2">{displayName}</h3>
 
         <div className="mb-3">
           <div className="flex justify-between text-sm text-gray-600 mb-1">
-            <span>HP</span>
-            <span>{maxHp ? `${hp}/${maxHp}` : hp}</span>
+            <span className="font-semibold">HP</span>
+            <span className="font-medium">{maxHp ? `${hp}/${maxHp}` : hp}</span>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
+          <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden border border-gray-300">
             <div
-              className={`h-2 rounded-full transition-all ${hpColor}`}
+              className={`h-3 rounded-full transition-all ${hpColor}`}
               style={{ width: `${Math.min(hpPercentage, 100)}%` }}
             />
           </div>
@@ -91,6 +91,9 @@ export function PokemonCard({
           <div className="text-sm">
             <span className="text-gray-600">ATK:</span>
             <span className="ml-2 font-bold text-red-600">{attack}</span>
+          </div>
+          <div className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+            #{pokemonId}
           </div>
         </div>
 

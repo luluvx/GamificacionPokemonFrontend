@@ -98,24 +98,12 @@ export function Battle() {
   };
 
   const attack = (move: Move) => {
-    console.log("=== ATTACK CALLED ===");
-    console.log("Move:", move);
-    console.log("Selected Pokemon:", selectedPokemon);
-    console.log("Wild Pokemon:", wildPokemon);
-    console.log("Game State:", gameState);
-
     if (!selectedPokemon || !wildPokemon || gameState !== "battle") {
-      console.log("Attack blocked! Reason:", {
-        noSelectedPokemon: !selectedPokemon,
-        noWildPokemon: !wildPokemon,
-        wrongState: gameState !== "battle",
-      });
       return;
     }
 
     setShowMoves(false);
 
-    // Ataque del jugador
     const myDamage = calculateDamage(
       {
         name: selectedPokemon.apodo,
@@ -158,7 +146,6 @@ export function Battle() {
       return;
     }
 
-    // Nota: el contraataque puntual fue removido.
     // El Pokemon salvaje atacará automáticamente cada 5s (ver efecto que inicia el intervalo cuando
     // el estado de la batalla cambia a 'battle'). Esto simula un combate simultáneo.
   };
@@ -319,6 +306,84 @@ export function Battle() {
     ? (myHP / selectedPokemon.hpMax) * 100
     : 0;
 
+  // colores para barras de HP: verde >50, amarillo >20, rojo <=20
+  const wildBarColor =
+    wildHPPercent > 50
+      ? "bg-emerald-500"
+      : wildHPPercent > 20
+      ? "bg-amber-400"
+      : "bg-red-500";
+  const myBarColor =
+    myHPPercent > 50
+      ? "bg-emerald-500"
+      : myHPPercent > 20
+      ? "bg-amber-400"
+      : "bg-red-500";
+
+  // Mapea el nombre del tipo a una clase de fondo (usar para rectángulo de color)
+  const getTypeBg = (typeName?: string) => {
+    switch (typeName) {
+      case "fire":
+        return "bg-red-500";
+      case "water":
+        return "bg-blue-500";
+      case "grass":
+        return "bg-green-500";
+      case "electric":
+        return "bg-yellow-400";
+      case "psychic":
+        return "bg-pink-500";
+      case "ice":
+        return "bg-cyan-400";
+      case "dragon":
+        return "bg-purple-700";
+      case "dark":
+        return "bg-gray-900";
+      case "fairy":
+        return "bg-pink-300";
+      case "fighting":
+        return "bg-orange-600";
+      case "flying":
+        return "bg-blue-300";
+      case "steel":
+        return "bg-slate-400";
+      default:
+        return "bg-gray-400";
+    }
+  };
+
+  // Mapea el nombre del tipo a una clase de borde (misma paleta que getTypeBg)
+  const getTypeBorder = (typeName?: string) => {
+    switch (typeName) {
+      case "fire":
+        return "border-red-500";
+      case "water":
+        return "border-blue-500";
+      case "grass":
+        return "border-green-500";
+      case "electric":
+        return "border-yellow-400";
+      case "psychic":
+        return "border-pink-500";
+      case "ice":
+        return "border-cyan-400";
+      case "dragon":
+        return "border-purple-700";
+      case "dark":
+        return "border-gray-900";
+      case "fairy":
+        return "border-pink-300";
+      case "fighting":
+        return "border-orange-600";
+      case "flying":
+        return "border-blue-300";
+      case "steel":
+        return "border-slate-400";
+      default:
+        return "border-gray-700";
+    }
+  };
+
   return (
     <Layout>
       <div className="max-w-6xl mx-auto">
@@ -411,101 +476,190 @@ export function Battle() {
           gameState === "defeat") &&
           selectedPokemon && (
             <div>
-              {/* Battle Arena */}
-              <div className="bg-gradient-to-b from-green-100 to-green-200 rounded-xl shadow-lg p-8 mb-6">
-                <div className="grid grid-cols-2 gap-8">
-                  {/* Wild Pokemon */}
-                  <div className="text-center">
-                    <div className="bg-white rounded-lg p-4 mb-4">
-                      <h3 className="font-bold text-lg mb-2">
+              {/* Battle Arena - estilo Pokémon */}
+              <div className="bg-linear-to-b from-sky-50 to-slate-100 rounded-2xl shadow-2xl p-6 mb-6">
+                <div className="relative bg-linear-to-b from-[#f6f4ef] via-[#efe8da] to-[#f6f4ef] rounded-xl p-6 border-4 border-gray-300">
+                  {/* Enemigo arriba derecha */}
+                  <div className="flex justify-end items-start mb-2">
+                    <div className="text-right mr-4">
+                      <div className="text-sm font-bold text-gray-800 uppercase">
                         {wildPokemon.name}
-                      </h3>
-                      <img
-                        src={`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/showdown/${wildPokemon.id}.gif`}
-                        alt={wildPokemon.name}
-                        className="w-48 h-48 mx-auto"
-                        onError={(e) => {
-                          const img = e.target as HTMLImageElement;
-                          const attempt = img.dataset.attempt
-                            ? Number(img.dataset.attempt)
-                            : 0;
-                          if (attempt === 0) {
-                            img.dataset.attempt = "1";
-                            img.src = `https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/${wildPokemon.id}.png`;
-                          } else {
-                            img.src =
-                              "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/0.png";
-                          }
-                        }}
-                      />
-                      <div className="mt-4">
-                        <div className="text-sm text-gray-600 mb-1">
-                          HP: {wildHP}/{wildPokemon.hp}
-                        </div>
-                        <div className="w-full bg-gray-200 rounded-full h-3">
-                          <div
-                            className={`h-3 rounded-full transition-all ${
-                              wildHPPercent > 50
-                                ? "bg-green-500"
-                                : wildHPPercent > 25
-                                ? "bg-yellow-500"
-                                : "bg-red-500"
-                            }`}
-                            style={{ width: `${wildHPPercent}%` }}
-                          />
-                        </div>
+                      </div>
+                      <div className="text-xs text-gray-600">
+                        Lv {Math.max(1, Math.floor(wildPokemon.hp / 10))}
+                      </div>
+                      <div className="mt-2 w-48 bg-gray-300 rounded-full h-3 overflow-hidden border border-gray-400">
+                        <div
+                          className={`h-3 ${wildBarColor} transition-all`}
+                          style={{
+                            width: `${Math.max(5, Math.round(wildHPPercent))}%`,
+                          }}
+                        />
                       </div>
                     </div>
+                    <img
+                      src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${wildPokemon.id}.png`}
+                      onError={(e) => {
+                        (
+                          e.target as HTMLImageElement
+                        ).src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${wildPokemon.id}.png`;
+                      }}
+                      alt={wildPokemon.name}
+                      className="w-36 h-36 drop-shadow-lg"
+                    />
                   </div>
 
-                  {/* My Pokemon */}
-                  <div className="text-center">
-                    <div className="bg-white rounded-lg p-4 mb-4">
-                      <h3 className="font-bold text-lg mb-2">
+                  {/* Jugador abajo izquierda */}
+                  <div className="flex items-center gap-4 mt-12">
+                    <img
+                      src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/${selectedPokemon.idPokedex}.png`}
+                      onError={(e) => {
+                        (
+                          e.target as HTMLImageElement
+                        ).src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/${selectedPokemon.idPokedex}.png`;
+                      }}
+                      alt={selectedPokemon.apodo}
+                      className="w-40 h-40 -translate-y-4 drop-shadow-md"
+                    />
+
+                    <div className="flex-1">
+                      <div className="text-sm font-bold text-gray-800 uppercase">
                         {selectedPokemon.apodo}
-                      </h3>
-                      <img
-                        src={`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/showdown/${selectedPokemon.idPokedex}.gif`}
-                        alt={selectedPokemon.apodo}
-                        className="w-48 h-48 mx-auto"
-                        onError={(e) => {
-                          const img = e.target as HTMLImageElement;
-                          const attempt = img.dataset.attempt
-                            ? Number(img.dataset.attempt)
-                            : 0;
-                          if (attempt === 0) {
-                            img.dataset.attempt = "1";
-                            img.src = `https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/${selectedPokemon.idPokedex}.png`;
-                          } else {
-                            img.src =
-                              "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/0.png";
-                          }
-                        }}
-                      />
-                      <div className="mt-4">
-                        <div className="text-sm text-gray-600 mb-1">
-                          HP: {myHP}/{selectedPokemon.hpMax}
-                        </div>
-                        <div className="w-full bg-gray-200 rounded-full h-3">
-                          <div
-                            className={`h-3 rounded-full transition-all ${
-                              myHPPercent > 50
-                                ? "bg-green-500"
-                                : myHPPercent > 25
-                                ? "bg-yellow-500"
-                                : "bg-red-500"
-                            }`}
-                            style={{ width: `${myHPPercent}%` }}
-                          />
-                        </div>
+                      </div>
+                      <div className="text-xs text-gray-600 mb-2">
+                        Lv {Math.max(1, Math.floor(selectedPokemon.hpMax / 10))}
+                      </div>
+                      <div className="w-full bg-gray-300 rounded-full h-3 overflow-hidden border border-gray-400">
+                        <div
+                          className={`h-3 ${myBarColor} transition-all`}
+                          style={{
+                            width: `${Math.max(5, Math.round(myHPPercent))}%`,
+                          }}
+                        />
+                      </div>
+                      <div className="text-xs text-gray-700 mt-1">
+                        {myHP} / {selectedPokemon.hpMax} HP
                       </div>
                     </div>
                   </div>
+                  {gameState === "battle" && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-transparent">
+                      <div className="p-0 rounded-none md:col-span-2">
+                        <div className="rounded-md bg-white text-black p-3 font-bold text-lg border-2 border-gray-700 w-full h-full">
+                          ¿Qué hará{" "}
+                          {String(selectedPokemon.apodo).toUpperCase()}?
+                          <div className="mt-2 text-sm text-gray-700 bg-white p-2 border-2 border-gray-700 rounded-sm">
+                            Selecciona una acción: Atacar, Curar, Capturar o
+                            Huir.
+                          </div>
+                        </div>
+                      </div>
+                      {/* botones: sólo mostrar si NO estamos viendo movimientos */}
+                      {!showMoves && (
+                        <div className="grid grid-cols-2 gap-2 md:col-span-2">
+                          <button
+                            onClick={() => setShowMoves(true)}
+                            className="w-full py-4 rounded-md border-2 border-gray-700 bg-white text-black font-bold shadow-sm text-lg"
+                          >
+                            Atacar
+                          </button>
+                          <button
+                            onClick={useCura}
+                            disabled={
+                              curas === 0 || myHP === selectedPokemon.hpMax
+                            }
+                            className="w-full py-4 rounded-md border-2 border-gray-700 bg-white text-black font-bold disabled:opacity-50 text-lg"
+                          >
+                            Curar ({curas})
+                          </button>
+                          <button
+                            onClick={tryCapture}
+                            disabled={loading}
+                            className="w-full py-4 rounded-md border-2 border-gray-700 bg-white text-black font-bold disabled:opacity-50 text-lg"
+                          >
+                            Capturar
+                          </button>
+                          <button
+                            onClick={endBattle}
+                            className="w-full py-4 rounded-md border-2 border-gray-700 bg-white text-black font-bold text-lg"
+                          >
+                            Huir
+                          </button>
+                        </div>
+                      )}
+                      {showMoves && (
+                        <div className="md:col-span-2 mt-3 grid grid-cols-2 gap-2">
+                          {selectedPokemon.moves &&
+                          selectedPokemon.moves.length > 0 ? (
+                            selectedPokemon.moves
+                              .slice(0, 4)
+                              .map((move, idx) => {
+                                const typeName =
+                                  typeof move.type === "string"
+                                    ? move.type
+                                    : move.type?.name;
+                                const typeDisplay = typeName ?? "-";
+
+                                return (
+                                  <button
+                                    key={move.id || idx}
+                                    onClick={() => attack(move)}
+                                    className={`flex items-center justify-between gap-3 p-3 rounded-sm border-4 bg-white text-black hover:scale-[1.01] transition-transform ${getTypeBorder(
+                                      typeName
+                                    )}`}
+                                  >
+                                    <div>
+                                      <div className="font-bold text-base">
+                                        {move.name}
+                                      </div>
+                                      <div className="text-xs text-gray-600 flex items-center">
+                                        <span
+                                          className={`inline-block px-2 py-0.5 ml-2 text-xs font-semibold rounded ${getTypeBg(
+                                            typeName
+                                          )} ${
+                                            typeName === "electric"
+                                              ? "text-black"
+                                              : "text-white"
+                                          }`}
+                                        >
+                                          {typeDisplay}
+                                        </span>
+                                      </div>
+                                    </div>
+                                    <div className="text-right">
+                                      <div className="text-sm font-bold">
+                                        PP - / -
+                                      </div>
+                                      <div className="text-xs text-gray-500">
+                                        Pwr {move.power ?? "-"}
+                                      </div>
+                                    </div>
+                                  </button>
+                                );
+                              })
+                          ) : (
+                            <div className="col-span-2 text-center text-gray-600 py-4">
+                              Este Pokemon no tiene movimientos disponibles
+                            </div>
+                          )}
+                          {/* Botón cancelar para volver al menú principal de acciones */}
+                          <div className="col-span-2">
+                            <button
+                              onClick={() => setShowMoves(false)}
+                              className="w-full py-3 mt-1 rounded-md border-2 border-gray-700 bg-white text-black font-bold text-lg"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Battle Log */}
-              <div className="bg-gray-800 text-white rounded-xl p-6 mb-6 h-48 overflow-y-auto">
+              {/* Battle Log (estilo caja de diálogo Pokémon clásico) */}
+              <div className="bg-white text-black rounded-lg p-4 mb-4 h-44 overflow-y-auto border-4 border-blue-700/70 shadow-md">
                 {battleLogs.map((log, idx) => (
                   <div
                     key={idx}
@@ -518,77 +672,13 @@ export function Battle() {
                         ? "text-yellow-400"
                         : log.type === "error"
                         ? "text-red-500"
-                        : "text-white"
+                        : "text-black"
                     }`}
                   >
                     {log.message}
                   </div>
                 ))}
               </div>
-
-              {/* Actions */}
-              {gameState === "battle" && (
-                <div className="bg-white rounded-xl shadow-lg p-6">
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <button
-                      onClick={() => setShowMoves(!showMoves)}
-                      className="bg-red-600 text-white font-bold py-4 rounded-lg hover:bg-red-700"
-                    >
-                      Atacar
-                    </button>
-                    <button
-                      onClick={useCura}
-                      disabled={curas === 0 || myHP === selectedPokemon.hpMax}
-                      className="bg-green-600 text-white font-bold py-4 rounded-lg hover:bg-green-700 disabled:bg-gray-400"
-                    >
-                      Curar ({curas})
-                    </button>
-                    <button
-                      onClick={tryCapture}
-                      disabled={loading}
-                      className="bg-yellow-600 text-white font-bold py-4 rounded-lg hover:bg-yellow-700 disabled:bg-gray-400"
-                    >
-                      Capturar
-                    </button>
-                    <button
-                      onClick={endBattle}
-                      className="bg-gray-600 text-white font-bold py-4 rounded-lg hover:bg-gray-700"
-                    >
-                      Huir
-                    </button>
-                  </div>
-
-                  {/* Move Selection */}
-                  {showMoves && (
-                    <div className="mt-6 grid grid-cols-2 gap-3">
-                      {selectedPokemon.moves &&
-                      selectedPokemon.moves.length > 0 ? (
-                        selectedPokemon.moves.map((move) => (
-                          <button
-                            key={move.id}
-                            onClick={() => {
-                              console.log("Move clicked:", move);
-                              attack(move);
-                            }}
-                            className="bg-blue-100 border-2 border-blue-300 p-4 rounded-lg hover:bg-blue-200 text-left"
-                          >
-                            <div className="font-bold">{move.name}</div>
-                            <div className="text-sm text-gray-600">
-                              Poder: {move.power || "-"}
-                            </div>
-                            <TypeBadge type={move.type} />
-                          </button>
-                        ))
-                      ) : (
-                        <div className="col-span-2 text-center text-gray-600 py-4">
-                          Este Pokemon no tiene movimientos disponibles
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-
               {/* Victory/Defeat */}
               {(gameState === "victory" || gameState === "defeat") && (
                 <div className="bg-white rounded-xl shadow-lg p-8 text-center">

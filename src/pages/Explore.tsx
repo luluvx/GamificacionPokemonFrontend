@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Layout } from '../components/Layout';
-import pokemonService from '../services/pokemonService';
-import type { PokemonSalvaje } from '../types';
-import { PokemonCard } from '../components/PokemonCard';
-import { FiGlobe, FiSearch, FiAlertTriangle } from 'react-icons/fi';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Layout } from "../components/Layout";
+import pokemonService from "../services/pokemonService";
+import type { PokemonSalvaje } from "../types";
+import { PokemonCard } from "../components/PokemonCard";
+import { FiGlobe, FiSearch, FiAlertTriangle } from "react-icons/fi";
 
 export function Explore() {
   const navigate = useNavigate();
@@ -17,8 +17,8 @@ export function Explore() {
       const pokemon = await pokemonService.generarSalvaje();
       setWildPokemon(pokemon);
     } catch (error) {
-      console.error('Error al generar Pokemon salvaje:', error);
-      alert('Error al buscar Pokemon');
+      console.error("Error al generar Pokemon salvaje:", error);
+      alert("Error al buscar Pokemon");
     } finally {
       setLoading(false);
     }
@@ -26,14 +26,14 @@ export function Explore() {
 
   const startBattle = () => {
     if (wildPokemon) {
-      navigate('/battle', { state: { wildPokemon } });
+      navigate("/battle", { state: { wildPokemon } });
     }
   };
 
   return (
     <Layout>
       <div className="max-w-4xl mx-auto">
-        <div className="bg-white rounded-xl shadow-lg p-8 mb-8">
+        <div className="bg-white/90 rounded-xl shadow-lg p-8 mb-8 border-4 border-yellow-300">
           <h1 className="text-3xl font-bold text-gray-800 mb-4 flex items-center gap-3">
             <FiGlobe className="w-8 h-8" />
             Explorar
@@ -44,7 +44,7 @@ export function Explore() {
         </div>
 
         {/* Search Button */}
-        <div className="bg-white rounded-xl shadow-lg p-8 mb-8 text-center">
+        <div className="bg-white/95 rounded-xl shadow-lg p-8 mb-8 text-center border-2 border-gray-200">
           {!wildPokemon ? (
             <div>
               <div className="mb-4">
@@ -56,9 +56,9 @@ export function Explore() {
               <button
                 onClick={searchWildPokemon}
                 disabled={loading}
-                className="bg-green-600 text-white font-bold px-8 py-4 rounded-xl hover:bg-green-700 transition disabled:bg-gray-400 text-lg"
+                className="bg-red-600 text-white font-bold px-8 py-4 rounded-full hover:bg-red-700 transition disabled:bg-gray-400 text-lg"
               >
-                {loading ? 'Buscando...' : '¡Buscar Pokemon!'}
+                {loading ? "Buscando..." : "¡Buscar Pokemon!"}
               </button>
             </div>
           ) : (
@@ -69,7 +69,7 @@ export function Explore() {
               <h2 className="text-2xl font-bold text-gray-800 mb-4">
                 ¡Un {wildPokemon.name} salvaje apareció!
               </h2>
-              
+
               <div className="max-w-md mx-auto mb-6">
                 <PokemonCard
                   idPokedex={wildPokemon.id}
@@ -83,13 +83,13 @@ export function Explore() {
               <div className="flex gap-4 justify-center">
                 <button
                   onClick={startBattle}
-                  className="bg-red-600 text-white font-bold px-8 py-4 rounded-xl hover:bg-red-700 transition text-lg"
+                  className="bg-red-600 text-white font-bold px-8 py-4 rounded-full hover:bg-red-700 transition text-lg shadow-md border-2 border-white/30"
                 >
                   ¡Combatir!
                 </button>
                 <button
                   onClick={() => setWildPokemon(null)}
-                  className="bg-gray-500 text-white font-bold px-8 py-4 rounded-xl hover:bg-gray-600 transition text-lg"
+                  className="bg-gray-500 text-white font-bold px-8 py-4 rounded-full hover:bg-gray-600 transition text-lg shadow-md"
                 >
                   Huir
                 </button>

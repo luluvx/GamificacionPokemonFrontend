@@ -1,15 +1,16 @@
-import { useState, useEffect } from 'react';
-import { Layout } from '../components/Layout';
-import { useAuth } from '../context/AuthContext';
-import pokemonService from '../services/pokemonService';
-import type { PokemonEntrenador } from '../types';
-import { PokemonCard } from '../components/PokemonCard';
-import { FiZap, FiFrown, FiX } from 'react-icons/fi';
+import { useState, useEffect } from "react";
+import { Layout } from "../components/Layout";
+import { useAuth } from "../context/AuthContext";
+import pokemonService from "../services/pokemonService";
+import type { PokemonEntrenador } from "../types";
+import { PokemonCard } from "../components/PokemonCard";
+import { FiZap, FiFrown, FiX } from "react-icons/fi";
 
 export function MyPokemon() {
   const { entrenador } = useAuth();
   const [pokemon, setPokemon] = useState<PokemonEntrenador[]>([]);
-  const [selectedPokemon, setSelectedPokemon] = useState<PokemonEntrenador | null>(null);
+  const [selectedPokemon, setSelectedPokemon] =
+    useState<PokemonEntrenador | null>(null);
   const [loading, setLoading] = useState(true);
   const [showConfirm, setShowConfirm] = useState(false);
 
@@ -19,12 +20,13 @@ export function MyPokemon() {
 
   const loadPokemon = async () => {
     if (!entrenador) return;
-    
+
     try {
-      const { pokemon: pokemonList } = await pokemonService.getPokemonEntrenador(entrenador.id);
+      const { pokemon: pokemonList } =
+        await pokemonService.getPokemonEntrenador(entrenador.id);
       setPokemon(pokemonList);
     } catch (error) {
-      console.error('Error al cargar Pokemon:', error);
+      console.error("Error al cargar Pokemon:", error);
     } finally {
       setLoading(false);
     }
@@ -32,15 +34,15 @@ export function MyPokemon() {
 
   const handleRelease = async () => {
     if (!selectedPokemon) return;
-    
+
     try {
       await pokemonService.liberar(selectedPokemon.id);
-      setPokemon(prev => prev.filter(p => p.id !== selectedPokemon.id));
+      setPokemon((prev) => prev.filter((p) => p.id !== selectedPokemon.id));
       setSelectedPokemon(null);
       setShowConfirm(false);
     } catch (error) {
-      console.error('Error al liberar Pokemon:', error);
-      alert('Error al liberar el Pokemon');
+      console.error("Error al liberar Pokemon:", error);
+      alert("Error al liberar el Pokemon");
     }
   };
 
@@ -56,22 +58,22 @@ export function MyPokemon() {
             <FiZap className="w-8 h-8" />
             Mis Pokemon
           </h1>
-          <p className="text-gray-600">
-            Tienes {pokemon.length} / 10 Pokemon
-          </p>
+          <p className="text-gray-600">Tienes {pokemon.length} / 10 Pokemon</p>
         </div>
 
         {loading ? (
-          <div className="text-center text-white text-xl py-12">Cargando...</div>
+          <div className="text-center text-white text-xl py-12">
+            Cargando...
+          </div>
         ) : pokemon.length === 0 ? (
           <div className="bg-white rounded-xl shadow-lg p-12 text-center">
-            <div className="mb-4"><FiFrown className="w-16 h-16 mx-auto text-gray-700" /></div>
+            <div className="mb-4">
+              <FiFrown className="w-16 h-16 mx-auto text-gray-700" />
+            </div>
             <h2 className="text-2xl font-bold text-gray-800 mb-4">
               No tienes Pokemon
             </h2>
-            <p className="text-gray-600">
-              ¡Ve a explorar y captura algunos!
-            </p>
+            <p className="text-gray-600">¡Ve a explorar y captura algunos!</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -86,6 +88,7 @@ export function MyPokemon() {
                 attack={p.attack}
                 types={p.types}
                 onClick={() => openDetail(p)}
+                className="hover:scale-105"
               />
             ))}
           </div>
@@ -141,9 +144,14 @@ export function MyPokemon() {
                         key={type.id}
                         className="px-4 py-2 rounded-full text-white font-bold uppercase text-sm"
                         style={{
-                          backgroundColor: type.name === 'grass' ? '#78C850' :
-                            type.name === 'fire' ? '#F08030' :
-                            type.name === 'water' ? '#6890F0' : '#A8A878'
+                          backgroundColor:
+                            type.name === "grass"
+                              ? "#78C850"
+                              : type.name === "fire"
+                              ? "#F08030"
+                              : type.name === "water"
+                              ? "#6890F0"
+                              : "#A8A878",
                         }}
                       >
                         {type.name}
@@ -161,9 +169,14 @@ export function MyPokemon() {
                         key={move.id}
                         className="bg-blue-50 border-2 border-blue-200 rounded-lg p-3"
                       >
-                        <div className="font-bold text-gray-800">{move.name}</div>
+                        <div className="font-bold text-gray-800">
+                          {move.name}
+                        </div>
                         <div className="text-sm text-gray-600">
-                          Poder: {move.power || '-'} | Tipo: {typeof move.type === 'string' ? move.type : move.type.name}
+                          Poder: {move.power || "-"} | Tipo:{" "}
+                          {typeof move.type === "string"
+                            ? move.type
+                            : move.type.name}
                         </div>
                       </div>
                     ))}

@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
-import { Layout } from '../components/Layout';
-import { useAuth } from '../context/AuthContext';
-import objetoService from '../services/objetoService';
-import type { Objeto } from '../types';
-import { FiShoppingBag, FiDollarSign } from 'react-icons/fi';
-import { FaBullseye, FaBoxOpen } from 'react-icons/fa';
-import { GiHealthPotion } from 'react-icons/gi';
+import { useState, useEffect } from "react";
+import { Layout } from "../components/Layout";
+import { useAuth } from "../context/AuthContext";
+import objetoService from "../services/objetoService";
+import type { Objeto } from "../types";
+import { FiShoppingBag, FiDollarSign } from "react-icons/fi";
+import { FaBullseye, FaBoxOpen } from "react-icons/fa";
+import { GiHealthPotion } from "react-icons/gi";
 
 export function Shop() {
   const { entrenador, refreshEntrenador } = useAuth();
@@ -24,7 +24,7 @@ export function Shop() {
       const items = await objetoService.listarObjetos();
       setObjetos(items);
     } catch (error) {
-      console.error('Error al cargar objetos:', error);
+      console.error("Error al cargar objetos:", error);
     } finally {
       setLoading(false);
     }
@@ -32,11 +32,11 @@ export function Shop() {
 
   const handleBuy = async () => {
     if (!selectedObjeto || !entrenador) return;
-    
+
     const totalCost = selectedObjeto.precio * cantidad;
-    
+
     if (totalCost > entrenador.pokedolares) {
-      alert('No tienes suficientes Pokédolares');
+      alert("No tienes suficientes Pokédolares");
       return;
     }
 
@@ -47,13 +47,13 @@ export function Shop() {
         objetoId: selectedObjeto.id,
         cantidad,
       });
-      
+
       await refreshEntrenador();
       setSelectedObjeto(null);
       setCantidad(1);
-      alert('¡Compra exitosa!');
+      alert("¡Compra exitosa!");
     } catch (error: any) {
-      alert(error.response?.data?.error || 'Error al comprar');
+      alert(error.response?.data?.error || "Error al comprar");
     } finally {
       setBuying(false);
     }
@@ -61,9 +61,9 @@ export function Shop() {
 
   const getIcon = (tipo: string) => {
     switch (tipo) {
-      case 'pokebola':
+      case "pokebola":
         return <FaBullseye className="w-12 h-12 mx-auto text-white" />;
-      case 'cura':
+      case "cura":
         return <GiHealthPotion className="w-12 h-12 mx-auto text-white" />;
       default:
         return <FaBoxOpen className="w-12 h-12 mx-auto text-white" />;
@@ -73,63 +73,75 @@ export function Shop() {
   return (
     <Layout>
       <div className="max-w-6xl mx-auto">
-        <div className="bg-white rounded-xl shadow-lg p-8 mb-8">
+        <div className="bg-white/95 rounded-xl shadow-lg p-8 mb-8 border-4 border-yellow-300">
           <h1 className="text-3xl font-bold text-gray-800 mb-4 flex items-center gap-3">
             <FiShoppingBag className="w-8 h-8" />
             Tienda Pokemon
           </h1>
           <p className="text-gray-600">
-            Tus Pokédolares: <span className="font-bold text-yellow-600">
-              <FiDollarSign className="inline w-4 h-4 mr-1" /> {entrenador?.pokedolares || 0}
+            Tus Pokédolares:{" "}
+            <span className="font-bold text-yellow-600">
+              <FiDollarSign className="inline w-4 h-4 mr-1" />{" "}
+              {entrenador?.pokedolares || 0}
             </span>
           </p>
         </div>
 
         {loading ? (
-          <div className="text-center text-white text-xl py-12">Cargando...</div>
+          <div className="text-center text-white text-xl py-12">
+            Cargando...
+          </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {objetos.map((objeto) => (
               <div
                 key={objeto.id}
-                className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-shadow"
+                className="bg-white rounded-xl shadow-lg overflow-hidden border-2 border-gray-200"
               >
-                <div className="bg-gradient-to-br from-blue-400 to-blue-600 p-6 text-center">
-                  <div className="text-6xl mb-2">{getIcon(objeto.tipo)}</div>
-                  <h3 className="text-xl font-bold text-white">{objeto.nombre}</h3>
+                <div className="p-6 text-center bg-[linear-gradient(180deg,#dbeafe,#93c5fd)]">
+                  <div className="text-6xl mb-2 inline-block bg-yellow-400 rounded-full p-2 text-white">
+                    {getIcon(objeto.tipo)}
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-800 mt-3">
+                    {objeto.nombre}
+                  </h3>
                 </div>
-                
+
                 <div className="p-6">
                   <p className="text-gray-600 text-sm mb-4 h-12">
                     {objeto.descripcion}
                   </p>
-                  
+
                   <div className="space-y-2 mb-4 text-sm">
                     {objeto.cura && (
                       <div className="flex justify-between">
                         <span className="text-gray-600">Restaura:</span>
-                        <span className="font-bold text-green-600">+{objeto.cura} HP</span>
+                        <span className="font-bold text-green-600">
+                          +{objeto.cura} HP
+                        </span>
                       </div>
                     )}
                     {objeto.ratio && (
                       <div className="flex justify-between">
                         <span className="text-gray-600">Ratio Captura:</span>
-                        <span className="font-bold text-blue-600">{objeto.ratio}%</span>
+                        <span className="font-bold text-blue-600">
+                          {objeto.ratio}%
+                        </span>
                       </div>
                     )}
                   </div>
 
                   <div className="border-t pt-4">
                     <div className="flex justify-between items-center mb-4">
-                        <span className="text-2xl font-bold text-yellow-600 flex items-center gap-2">
-                          <FiDollarSign className="w-5 h-5" /> {objeto.precio}
-                        </span>
-                        <span className="text-xs text-gray-500">Pokédolares</span>
-                      </div>
-                    
+                      <span className="text-2xl font-bold text-yellow-600 flex items-center gap-2">
+                        <FiDollarSign className="w-5 h-5" /> {objeto.precio}
+                      </span>
+                      <span className="text-xs text-gray-500">Pokédolares</span>
+                    </div>
+
                     <button
                       onClick={() => setSelectedObjeto(objeto)}
-                      className="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition"
+                      className="w-full bg-red-600 text-white font-bold py-3 rounded-full hover:bg-red-700 transition"
                     >
                       Comprar
                     </button>
@@ -165,7 +177,10 @@ export function Shop() {
               <div className="bg-gray-50 rounded-lg p-4 mb-6">
                 <div className="flex justify-between mb-2">
                   <span className="text-gray-600">Precio unitario:</span>
-                  <span className="font-bold"><FiDollarSign className="inline w-4 h-4 mr-1" /> {selectedObjeto.precio}</span>
+                  <span className="font-bold">
+                    <FiDollarSign className="inline w-4 h-4 mr-1" />{" "}
+                    {selectedObjeto.precio}
+                  </span>
                 </div>
                 <div className="flex justify-between mb-2">
                   <span className="text-gray-600">Cantidad:</span>
@@ -174,7 +189,8 @@ export function Shop() {
                 <div className="border-t pt-2 flex justify-between">
                   <span className="font-bold text-lg">Total:</span>
                   <span className="font-bold text-xl text-yellow-600 flex items-center gap-2">
-                    <FiDollarSign className="w-5 h-5" /> {selectedObjeto.precio * cantidad}
+                    <FiDollarSign className="w-5 h-5" />{" "}
+                    {selectedObjeto.precio * cantidad}
                   </span>
                 </div>
               </div>
@@ -191,10 +207,14 @@ export function Shop() {
                 </button>
                 <button
                   onClick={handleBuy}
-                  disabled={buying || !entrenador || (selectedObjeto.precio * cantidad > entrenador.pokedolares)}
+                  disabled={
+                    buying ||
+                    !entrenador ||
+                    selectedObjeto.precio * cantidad > entrenador.pokedolares
+                  }
                   className="flex-1 bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 disabled:bg-gray-400"
                 >
-                  {buying ? 'Comprando...' : 'Confirmar'}
+                  {buying ? "Comprando..." : "Confirmar"}
                 </button>
               </div>
             </div>
