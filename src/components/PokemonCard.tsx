@@ -1,5 +1,5 @@
-import type { PokemonType } from '../types';
-import { TypeBadge } from './TypeBadge';
+import type { PokemonType } from "../types";
+import { TypeBadge } from "./TypeBadge";
 
 interface PokemonCardProps {
   id?: number;
@@ -24,20 +24,26 @@ export function PokemonCard({
   attack,
   types,
   onClick,
-  className = '',
+  className = "",
 }: PokemonCardProps) {
-  const displayName = apodo || name || 'Pokemon';
+  const displayName = apodo || name || "Pokemon";
   const pokemonId = idPokedex || 1;
-  const imageUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pokemonId}.png`;
-  
+  // Use jsDelivr CDN for GitHub-hosted sprites to reduce rate-limiting (429) issues.
+  const imageUrl = `https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/${pokemonId}.png`;
+
   const hpPercentage = maxHp ? (hp / maxHp) * 100 : 100;
-  const hpColor = hpPercentage > 50 ? 'bg-green-500' : hpPercentage > 25 ? 'bg-yellow-500' : 'bg-red-500';
+  const hpColor =
+    hpPercentage > 50
+      ? "bg-green-500"
+      : hpPercentage > 25
+      ? "bg-yellow-500"
+      : "bg-red-500";
 
   return (
     <div
       onClick={onClick}
       className={`bg-white rounded-xl shadow-lg overflow-hidden transition-transform hover:scale-105 ${
-        onClick ? 'cursor-pointer' : ''
+        onClick ? "cursor-pointer" : ""
       } ${className}`}
     >
       <div className="bg-gradient-to-br from-gray-100 to-gray-200 p-4">
@@ -46,14 +52,28 @@ export function PokemonCard({
           alt={displayName}
           className="w-full h-48 object-contain"
           onError={(e) => {
-            (e.target as HTMLImageElement).src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/0.png';
+            const img = e.target as HTMLImageElement;
+            // track attempts via dataset to try multiple fallbacks before final placeholder
+            const attempt = img.dataset.attempt
+              ? Number(img.dataset.attempt)
+              : 0;
+
+            if (attempt === 0) {
+              // first fallback: use the Showdown gif (different path / hosting)
+              img.dataset.attempt = "1";
+              img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${pokemonId}.gif`;
+            } else {
+              // final fallback: generic placeholder
+              img.src =
+                "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/0.png";
+            }
           }}
         />
       </div>
-      
+
       <div className="p-4">
         <h3 className="text-xl font-bold text-gray-800 mb-2">{displayName}</h3>
-        
+
         <div className="mb-3">
           <div className="flex justify-between text-sm text-gray-600 mb-1">
             <span>HP</span>

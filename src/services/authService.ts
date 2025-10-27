@@ -12,7 +12,7 @@ export const authService = {
   },
 
   async register(data: RegisterRequest): Promise<{ msg: string; entrenador: any; pokemon: any }> {
-    const response = await api.post('/entrenador', data);
+    const response = await api.post('/entrenador/', data);
     return response.data;
   },
 
