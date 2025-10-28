@@ -143,6 +143,13 @@ export function Battle() {
     if (newWildHP === 0) {
       addLog(`¡${wildPokemon.name} fue derrotado!`, "success");
       setGameState("victory");
+      if (entrenador) {
+        pokemonService.terminarCombate(
+          selectedPokemon.id,
+          selectedPokemon.hpActual,
+          entrenador.id
+        );
+      }
       return;
     }
 
@@ -206,6 +213,13 @@ export function Battle() {
           if (newMyHP === 0) {
             addLog(`${sp.apodo} fue derrotado!`, "error");
             setGameState("defeat");
+            if (entrenador && selectedPokemon) {
+              pokemonService.terminarCombate(
+                selectedPokemon.id,
+                selectedPokemon.hpActual,
+                entrenador.id
+              );
+            }
           }
           return newMyHP;
         });
@@ -502,7 +516,7 @@ export function Battle() {
                       onError={(e) => {
                         (
                           e.target as HTMLImageElement
-                        ).src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${wildPokemon.id}.png`;
+                        ).src = `https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/${wildPokemon.id}.png`;
                       }}
                       alt={wildPokemon.name}
                       className="w-36 h-36 drop-shadow-lg"
@@ -516,7 +530,7 @@ export function Battle() {
                       onError={(e) => {
                         (
                           e.target as HTMLImageElement
-                        ).src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/${selectedPokemon.idPokedex}.png`;
+                        ).src = `https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/${selectedPokemon.idPokedex}.png`;
                       }}
                       alt={selectedPokemon.apodo}
                       className="w-40 h-40 -translate-y-4 drop-shadow-md"
