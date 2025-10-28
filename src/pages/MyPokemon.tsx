@@ -113,7 +113,8 @@ export function MyPokemon() {
 
                 <div className="mb-6">
                   <img
-                    src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${selectedPokemon.idPokedex}.png`}
+                    src={`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/showdown/${selectedPokemon.idPokedex}.gif`}
+                    
                     alt={selectedPokemon.apodo}
                     className="w-64 h-64 mx-auto"
                   />

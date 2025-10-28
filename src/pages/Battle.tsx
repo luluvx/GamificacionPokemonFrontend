@@ -628,11 +628,11 @@ export function Battle() {
                                     </div>
                                     <div className="text-right">
                                       <div className="text-sm font-bold">
-                                        PP - / -
-                                      </div>
-                                      <div className="text-xs text-gray-500">
                                         Pwr {move.power ?? "-"}
                                       </div>
+                                      {/* <div className="text-xs text-gray-500">
+                                        Pwr {move.power ?? "-"}
+                                      </div> */}
                                     </div>
                                   </button>
                                 );
